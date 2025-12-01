@@ -1,0 +1,53 @@
+### 1. Login en tant qu'admin
+POST http://localhost:9104/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@gmail.com",
+  "password": "admin123"
+}
+
+### 2. Lister tous les utilisateurs (ADMIN)
+GET http://localhost:9104/api/users
+Authorization: Bearer {{token}}
+
+### 3. Créer un nouvel utilisateur (ADMIN)
+POST http://localhost:9104/api/users
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nom": "Test",
+  "prenom": "User",
+  "email": "test@example.com",
+  "password": "test123",
+  "role": "USER"
+}
+
+### 4. Mettre à jour un utilisateur (ADMIN)
+PUT http://localhost:9104/api/users/2/admin
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nom": "Updated",
+  "email": "updated@example.com"
+}
+
+### 5. Supprimer un utilisateur (ADMIN)
+DELETE http://localhost:9104/api/users/3
+Authorization: Bearer {{token}}
+
+### 6. Test avec un utilisateur normal (devrait échouer)
+# D'abord se connecter en tant qu'utilisateur normal
+POST http://localhost:9104/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "user@gmail.com",
+  "password": "user123"
+}
+
+### 7. Essayer de lister les utilisateurs avec un token USER (devrait retourner 403)
+GET http://localhost:9104/api/users
+Authorization: Bearer {{user_token}}

@@ -1,0 +1,25 @@
+### Test d'inscription (Register)
+POST http://localhost:9104/api/auth/register
+Content-Type: application/json
+
+{
+  "nom": "Test",
+  "prenom": "Utilisateur",
+  "email": "test@example.com",
+  "password": "password123",
+  "numTel": "0612345678",
+  "dateNaissance": "1995-06-15"
+}
+
+### Test de connexion (Login)
+POST http://localhost:9104/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "password123"
+}
+
+### Vérifier le profil (nécessite le token)
+GET http://localhost:9104/api/users/me
+Authorization: Bearer VOTRE_TOKEN_ICI
