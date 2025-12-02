@@ -2,20 +2,32 @@ package com.project.api.services;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.project.api.model.Categorie;
 import com.project.api.model.Produit;
 import com.project.api.repository.CategorieRepository;
+import com.project.api.repository.FavoriRepository;
+import com.project.api.repository.LigneCommandeRepository;
+import com.project.api.repository.LignePanierRepository;
 import com.project.api.repository.ProduitRepository;
 @Service
 public class ProduitServiceImpl implements ProduitService {
 
     private final ProduitRepository produitRepository;
     private final CategorieRepository categorieRepository;
+    private final FavoriRepository favoriRepository;
+    private final LigneCommandeRepository ligneCommandeRepository;
+    private final LignePanierRepository lignePanierRepository;
 
-    public ProduitServiceImpl(ProduitRepository produitRepository, CategorieRepository categorieRepository) {
+    public ProduitServiceImpl(ProduitRepository produitRepository, CategorieRepository categorieRepository, 
+                             FavoriRepository favoriRepository, LigneCommandeRepository ligneCommandeRepository,
+                             LignePanierRepository lignePanierRepository) {
         this.produitRepository = produitRepository;
         this.categorieRepository = categorieRepository;
+        this.favoriRepository = favoriRepository;
+        this.ligneCommandeRepository = ligneCommandeRepository;
+        this.lignePanierRepository = lignePanierRepository;
     }
 
     @Override
@@ -77,7 +89,46 @@ public class ProduitServiceImpl implements ProduitService {
     }
 
     @Override
+    @Transactional
     public void deleteProduit(Long id) {
-        produitRepository.deleteById(id);
+        try {
+            if (!produitRepository.existsById(id)) {
+                throw new RuntimeException("Produit avec l'ID " + id + " n'existe pas");
+            }
+            
+            System.out.println("🗑️ Début suppression produit ID: " + id);
+            
+            // 1. Supprimer les favoris liés à ce produit
+            try {
+                favoriRepository.deleteByProduitIdProduit(id);
+                System.out.println("✅ Favoris supprimés pour produit " + id);
+            } catch (Exception e) {
+                System.out.println("⚠️ Erreur suppression favoris: " + e.getMessage());
+            }
+            
+            // 2. Supprimer les lignes de panier liées à ce produit
+            try {
+                lignePanierRepository.deleteByProduitIdProduit(id);
+                System.out.println("✅ Lignes de panier supprimées pour produit " + id);
+            } catch (Exception e) {
+                System.out.println("⚠️ Erreur suppression lignes panier: " + e.getMessage());
+            }
+            
+            // 3. Supprimer les lignes de commande liées à ce produit
+            try {
+                ligneCommandeRepository.deleteByProduitIdProduit(id);
+                System.out.println("✅ Lignes de commande supprimées pour produit " + id);
+            } catch (Exception e) {
+                System.out.println("⚠️ Erreur suppression lignes commande: " + e.getMessage());
+            }
+            
+            // 4. Supprimer le produit
+            produitRepository.deleteById(id);
+            System.out.println("✅ Produit " + id + " supprimé avec succès");
+            
+        } catch (Exception e) {
+            System.out.println("❌ Erreur lors de la suppression du produit " + id + ": " + e.getMessage());
+            throw new RuntimeException("Erreur lors de la suppression du produit: " + e.getMessage(), e);
+        }
     }
 }

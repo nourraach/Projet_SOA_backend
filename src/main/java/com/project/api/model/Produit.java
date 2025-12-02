@@ -2,6 +2,7 @@ package com.project.api.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -18,21 +19,31 @@ public class Produit {
 
     private String libelle;
 
+    @Column(name = "prix_unitaires")
     private double prix_unitaires;
 
     private String image;
 
+    @Column(name = "descriptioncourte")
     private String descriptionCourte;  
+    
+    @Column(name = "descriptionlongue")
     private String descriptionLongue;
+    
     private String marque;
+    
+    @Column(name = "typepeau")
     private String typePeau;        // (normal, sec, mixte, sensible…)
+    
+    @Column(name = "paysorigine")
     private String paysOrigine;
+    
     private Boolean hypoallergenique;
     private Double note;            // rating ⭐
     private String ingredients;     // texte libre
 
     @ManyToOne
-    @JoinColumn(name = "idCat")
+    @JoinColumn(name = "idcat")
     @JsonIgnoreProperties({"produits"}) // ⭐ CORRECTION : Permet la sérialisation
     private Categorie categorie;
 

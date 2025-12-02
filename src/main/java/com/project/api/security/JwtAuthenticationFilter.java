@@ -118,6 +118,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authToken);
                 System.out.println("✅ User authenticated: " + userEmail);
+                System.out.println("🔑 User authorities: " + userDetails.getAuthorities());
+                System.out.println("🔍 Token role: " + jwtUtil.extractRole(jwt));
+                if (userDetails instanceof com.project.api.model.User) {
+                    com.project.api.model.User user = (com.project.api.model.User) userDetails;
+                    System.out.println("👤 User role from DB: " + user.getRole());
+                }
             } else {
                 System.out.println("❌ JWT token validation failed");
             }

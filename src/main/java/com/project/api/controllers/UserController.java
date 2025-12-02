@@ -108,6 +108,32 @@ public class UserController {
     }
 
     /**
+     * Promouvoir l'utilisateur actuel en admin (TEMPORAIRE pour tests)
+     * POST /api/users/make-me-admin
+     */
+    @PostMapping("/make-me-admin")
+    public ResponseEntity<?> makeMeAdmin(Authentication authentication) {
+        try {
+            String email = authentication.getName();
+            User user = userService.findByEmail(email);
+            
+            // Promouvoir en admin
+            user.setRole(Role.ADMIN);
+            userService.updateUser(user.getId(), user);
+            
+            // Ne pas retourner le mot de passe
+            user.setPassword(null);
+            
+            return ResponseEntity.ok(Map.of(
+                "message", "Utilisateur promu en admin avec succès",
+                "user", user
+            ));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        }
+    }
+
+    /**
      * Mettre à jour le profil utilisateur (nom et email)
      * PUT /api/users/{id}
      */

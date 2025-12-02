@@ -1,7 +1,11 @@
 package com.project.api.controllers;
 
 import java.util.List;
+import java.util.Map;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -47,8 +51,13 @@ public class ProduitController {
     }
 
     @DeleteMapping("/{id}")
-    public String deleteProduit(@PathVariable Long id) {
-        produitService.deleteProduit(id);
-        return "Produit supprimé";
+    public ResponseEntity<?> deleteProduit(@PathVariable Long id) {
+        try {
+            produitService.deleteProduit(id);
+            return ResponseEntity.ok(Map.of("message", "Produit supprimé avec succès"));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(Map.of("error", e.getMessage()));
+        }
     }
 }

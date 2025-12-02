@@ -62,4 +62,25 @@ public class AuthService {
 
         return new AuthResponse(token, user.getId(), user.getEmail(), user.getNom(), user.getPrenom(), user.getRole());
     }
+
+    public AuthResponse registerAdmin(RegisterRequest request) {
+        if (userRepository.existsByEmail(request.getEmail())) {
+            throw new RuntimeException("Email déjà utilisé");
+        }
+
+        User user = new User();
+        user.setNom(request.getNom());
+        user.setPrenom(request.getPrenom());
+        user.setEmail(request.getEmail());
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setNumTel(request.getNumTel());
+        user.setDateNaissance(request.getDateNaissance());
+        user.setRole(Role.ADMIN); // 🔑 ADMIN role instead of USER
+
+        userRepository.save(user);
+
+        String token = jwtUtil.generateToken(user);
+
+        return new AuthResponse(token, user.getId(), user.getEmail(), user.getNom(), user.getPrenom(), user.getRole());
+    }
 }

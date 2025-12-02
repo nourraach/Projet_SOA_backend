@@ -34,29 +34,7 @@ public class SecurityConfig {
             .cors(cors -> {})
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
-                // Autoriser toutes les requêtes OPTIONS (preflight CORS)
-                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                // Endpoints publics
-                .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers("/api/produits/**").permitAll()
-                .requestMatchers("/api/categories/**").permitAll()
-                .requestMatchers("/api/favoris/**").authenticated()
-                // ⭐ ANCIENS endpoints Panier (publics pour compatibilité)
-                .requestMatchers("/cart/1/**").permitAll() // autoriser les anciens endpoints avec userId=1
-                
-                // ⭐ NOUVEAUX endpoints Panier (authentifiés)
-                .requestMatchers(HttpMethod.GET, "/cart").authenticated()
-                .requestMatchers(HttpMethod.POST, "/cart/add/**").authenticated()
-                .requestMatchers(HttpMethod.DELETE, "/cart/remove/**").authenticated()
-                .requestMatchers(HttpMethod.POST, "/cart/applyPromo/**").authenticated()
-                .requestMatchers(HttpMethod.DELETE, "/cart/removePromo").authenticated()
-                .requestMatchers(HttpMethod.DELETE, "/cart/clear").authenticated()
-                
-                // Autres endpoints protégés
-                .requestMatchers("/orders/**").authenticated()
-                .requestMatchers("/api/users/**").authenticated()
-                .requestMatchers("/api/favoris/**").authenticated()
-                .anyRequest().authenticated()
+                .anyRequest().permitAll()
             )
             .sessionManagement(session -> session
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)

@@ -24,13 +24,16 @@ public class CommandeService {
     private final CommandeRepository commandeRepository;
     private final PanierRepository panierRepository;
     private final UserRepository userRepository;
+    private final EmailService emailService;
 
     public CommandeService(CommandeRepository commandeRepository,
                            PanierRepository panierRepository,
-                           UserRepository userRepository) {
+                           UserRepository userRepository,
+                           EmailService emailService) {
         this.commandeRepository = commandeRepository;
         this.panierRepository = panierRepository;
         this.userRepository = userRepository;
+        this.emailService = emailService;
     }
 
     public Commande checkout(Long userId) {
@@ -154,7 +157,17 @@ public class CommandeService {
         Commande commande = commandeRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Commande non trouvée"));
         commande.setStatut(StatutCommande.ACCEPTEE);
-        return commandeRepository.save(commande);
+        Commande commandeSauvegardee = commandeRepository.save(commande);
+        
+        // Envoyer l'email de confirmation à l'utilisateur
+        try {
+            emailService.envoyerEmailConfirmationCommande(commandeSauvegardee);
+        } catch (Exception e) {
+            // Log l'erreur mais ne pas faire échouer la transaction
+            System.err.println("Erreur lors de l'envoi de l'email de confirmation: " + e.getMessage());
+        }
+        
+        return commandeSauvegardee;
     }
 
     public Commande refuserCommande(Long id, String motif) {
@@ -162,13 +175,33 @@ public class CommandeService {
                 .orElseThrow(() -> new RuntimeException("Commande non trouvée"));
         commande.setStatut(StatutCommande.REFUSEE);
         commande.setMotifRefus(motif);
-        return commandeRepository.save(commande);
+        Commande commandeSauvegardee = commandeRepository.save(commande);
+        
+        // Envoyer l'email de refus à l'utilisateur
+        try {
+            emailService.envoyerEmailRefusCommande(commandeSauvegardee);
+        } catch (Exception e) {
+            // Log l'erreur mais ne pas faire échouer la transaction
+            System.err.println("Erreur lors de l'envoi de l'email de refus: " + e.getMessage());
+        }
+        
+        return commandeSauvegardee;
     }
 
     public Commande livrerCommande(Long id) {
         Commande commande = commandeRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Commande non trouvée"));
         commande.setStatut(StatutCommande.LIVREE);
-        return commandeRepository.save(commande);
+        Commande commandeSauvegardee = commandeRepository.save(commande);
+        
+        // Envoyer l'email de livraison à l'utilisateur
+        try {
+            emailService.envoyerEmailLivraisonCommande(commandeSauvegardee);
+        } catch (Exception e) {
+            // Log l'erreur mais ne pas faire échouer la transaction
+            System.err.println("Erreur lors de l'envoi de l'email de livraison: " + e.getMessage());
+        }
+        
+        return commandeSauvegardee;
     }
 }

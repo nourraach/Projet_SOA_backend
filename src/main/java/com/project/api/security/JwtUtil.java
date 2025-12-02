@@ -33,6 +33,10 @@ public class JwtUtil {
         return extractClaim(token, claims -> claims.get("userId", Long.class));
     }
 
+    public String extractRole(String token) {
+        return extractClaim(token, claims -> claims.get("role", String.class));
+    }
+
     public Date extractExpiration(String token) {
         return extractClaim(token, Claims::getExpiration);
     }
@@ -56,10 +60,11 @@ public class JwtUtil {
 
     public String generateToken(UserDetails userDetails) {
         Map<String, Object> claims = new HashMap<>();
-        // Ajouter l'ID utilisateur dans les claims
+        // Ajouter l'ID utilisateur et le rôle dans les claims
         if (userDetails instanceof com.project.api.model.User) {
             com.project.api.model.User user = (com.project.api.model.User) userDetails;
             claims.put("userId", user.getId());
+            claims.put("role", user.getRole().name()); // Ajouter le rôle
         }
         return createToken(claims, userDetails.getUsername());
     }

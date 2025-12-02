@@ -78,4 +78,30 @@ public class AuthController {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
+
+    /**
+     * Régénérer le token avec les nouveaux rôles
+     */
+    @PostMapping("/refresh-token")
+    public ResponseEntity<?> refreshToken(@RequestBody LoginRequest request) {
+        try {
+            AuthResponse response = authService.login(request);
+            return ResponseEntity.ok(response);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Email ou mot de passe incorrect");
+        }
+    }
+
+    /**
+     * Créer un utilisateur admin (temporaire pour tests)
+     */
+    @PostMapping("/create-admin")
+    public ResponseEntity<?> createAdmin(@RequestBody RegisterRequest request) {
+        try {
+            AuthResponse response = authService.registerAdmin(request);
+            return ResponseEntity.ok(response);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        }
+    }
 }
